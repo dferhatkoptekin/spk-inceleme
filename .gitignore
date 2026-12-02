@@ -1,0 +1,18 @@
+# Gerçek dosya belgeleri ve çıktılar ASLA repoya girmez
+dosyalar/
+cikti/
+*.pdf
+*.udf
+*.tiff
+*.tif
+
+# Üretilen sentetik veri
+ornek_veri/*
+!ornek_veri/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.egg-info/
