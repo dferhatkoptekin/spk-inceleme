@@ -68,6 +68,7 @@ HESAP_KOLONLARI: dict[str, list[str]] = {
     "kisi": ["kisi", "adsoyad", "adisoyadi", "unvan", "isim", "yatirimciadi", "name"],
     "grup": ["grup", "grupadi", "group"],
     "muvekkil": ["muvekkil", "client"],
+    "mkk": ["mkk", "mkksicilno", "mkksicil", "mkkno"],
     "baslangic_adet": ["baslangicadet", "donembasiadet", "baslangicpozisyon", "openingqty"],
 }
 

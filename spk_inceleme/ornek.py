@@ -7,6 +7,7 @@ orta hacimli bir yatırımcıdır. Endeks yatay seyreder; 20. gün bir KAP açı
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -124,7 +125,29 @@ def uret(klasor: str = "ornek_veri", tohum: int = 7) -> list[str]:
     kap = pd.DataFrame([{"tarih": gunler[19].strftime("%d.%m.%Y"), "saat": "18:45",
                          "baslik": "Finansal rapor (örnek)"}])
 
+    # Bağlantı bilgileri: Grup Üyesi 1 ve 2 aynı IP'yi, grup üyeleri ortak temsilciyi paylaşır;
+    # müvekkilin temsilcisi ve IP'si farklıdır, yalnız aracı kurumu ortaktır (zayıf bağ).
+    bilgiler = pd.DataFrame([
+        {"hesap": "H901", "temsilci": "T1", "ip": "10.0.0.5", "iban": "TR000000000000000000000901", "uye": "ORNEKAK"},
+        {"hesap": "H902", "temsilci": "T1", "ip": "10.0.0.5", "iban": "TR000000000000000000000902", "uye": "ORNEKAK"},
+        {"hesap": "H903", "temsilci": "T1", "ip": "10.0.0.5", "iban": "TR000000000000000000000903", "uye": "ORNEKAK"},
+        {"hesap": "H904", "temsilci": "T1", "ip": "10.0.0.9", "iban": "TR000000000000000000000904", "uye": "ORNEKAK"},
+        {"hesap": "H905", "temsilci": "T1", "ip": "10.0.0.9", "iban": "TR000000000000000000000905", "uye": "ORNEKAK"},
+        {"hesap": MUVEKKIL[1], "temsilci": "T7", "ip": "192.168.1.20", "iban": "TR000000000000000000000900",
+         "uye": "ORNEKAK"},
+    ])
+    # Yasak listesi (servis biçiminde, sentetik): grup üyeleri iki ayrı payda birlikte yasaklı, müvekkil yok.
+    yasak = []
+    for i, kisi in enumerate(GRUP):
+        for pay, karar, tarih in (("ORNEK", "10/100", "2026-06-01T00:00:00"), ("BASKA", "20/200", "2025-11-03T00:00:00")):
+            if pay == "BASKA" and i > 1:
+                continue
+            yasak.append({"unvan": f"{kisi.upper()} (1)", "mkkSicilNo": f"9{i}***{i}********", "pay": f"{pay} AŞ",
+                          "payKodu": pay, "kurulKararTarihi": tarih, "kurulKararNo": karar})
+    (hedef / "yasaklar.json").write_text(json.dumps(yasak, ensure_ascii=False, indent=1), encoding="utf-8")
+
     yollar = {
+        "bilgiler.csv": bilgiler,
         "islemler.xlsx": islem, "emirler.csv": em, "hesaplar.csv": pd.DataFrame(hesaplar),
         "endeks.csv": endeks, "kap.csv": kap,
     }
@@ -136,4 +159,5 @@ def uret(klasor: str = "ornek_veri", tohum: int = 7) -> list[str]:
         else:
             df.to_csv(yol, index=False, encoding="utf-8-sig")
         sonuc.append(str(yol))
+    sonuc.append(str(hedef / "yasaklar.json"))
     return sonuc

@@ -41,6 +41,7 @@ hesap,kisi,grup,muvekkil,baslangic_adet
 ```
 - `muvekkil`: 1/evet/x ise o kişi müvekkil kabul edilir (`--muvekkil` vermeye gerek kalmaz)
 - `baslangic_adet`: dönem başında elde tutulan pay (menfaat hesabı için)
+- `mkk` (isteğe bağlı): MKK sicil no. `yasak` komutunda maskeli sicille uyum kontrolü için kullanılır
 - Rapordaki grup tespiti olduğu gibi girilir. Müvekkilin gruba dahil edilmesine itiraz ediliyorsa da önce raporun kabulüyle çalıştır, sonra `grup` boş bırakılarak ikinci bir çalıştırma yap ve iki sonucu karşılaştır.
 
 ## Endeks (`--endeks`) ve KAP (`--kap`)
@@ -53,3 +54,17 @@ tarih,saat,baslik
 27.03.2026,18:45,Finansal rapor
 ```
 Saat 18:00 ve sonrası olan açıklamalar ertesi işlem gününe sayılır.
+
+## Karşılaştırılacak kişiler (`--diger-dosya`, `--kisi-dosya`)
+`kisi` kolonlu CSV/Excel (yoksa ilk kolon alınır). Örneğin SPK bültenindeki suç duyurusu tablosundaki adlar. Adlar dökümdeki/hesaplar dosyasındaki `kisi` değerleriyle aynı yazılmalı.
+
+## Bağlantı bilgileri (`kanal --bilgiler`)
+Hesap ya da kişi başına bir veya birden çok satır. `hesap` veya `kisi` zorunlu; diğerleri hangisi varsa:
+```
+hesap,temsilci,ip,cihaz,iban,telefon,eposta,adres,uye
+12345,T1,10.0.0.5,,TR00...,5550000000,,,ABC Menkul
+```
+Emir dökümünde IP kolonu varsa o dosya da doğrudan verilebilir (her emir bir satır). IBAN boşluksuz, telefon son 10 haneyle, adres/temsilci Türkçe karakter farkı gözetmeden karşılaştırılır.
+
+## SPK işlem yasakları listesi (`yasak --liste`)
+SPK Web Servisleri `IdariYaptirimlar/api/IslemYasaklari` çıktısı (JSON). `--indir` ile listenin tamamı indirilir; isteğe isim yazılmaz. Aynı alan adlarıyla (`unvan, mkkSicilNo, pay, payKodu, kurulKararTarihi, kurulKararNo`) CSV/Excel de olur. Bu çalışma ortamı ws.spk.gov.tr'ye erişemiyorsa liste tarayıcıdan indirilip dosya olarak verilir.

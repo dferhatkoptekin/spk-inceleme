@@ -1,6 +1,6 @@
 # Hukuki çerçeve: SPKn 107/1 (işlem bazlı piyasa dolandırıcılığı)
 
-Son kontrol: 02.12.2026. Mevzuat metni De Jure üzerinden Adalet Bakanlığı konsolide metninden alındı. Bağlayıcı olan Resmî Gazete'dir. Her yeni dosyada maddelerin güncel hâlini yeniden kontrol et.
+Son kontrol: 06.12.2026 (107, 101, TCK 43/51/61/62 ve CMK 231 metinleri Yargı PRO üzerinden mevzuat.gov.tr'den yeniden alındı). Mevzuat metni De Jure üzerinden Adalet Bakanlığı konsolide metninden alındı. Bağlayıcı olan Resmî Gazete'dir. Her yeni dosyada maddelerin güncel hâlini yeniden kontrol et.
 
 ## 1. Kanun metni
 
@@ -27,6 +27,20 @@ Son kontrol: 02.12.2026. Mevzuat metni De Jure üzerinden Adalet Bakanlığı ko
 | Amaç | "yanlış veya yanıltıcı izlenim uyandırmak amacıyla" | Amaç neye dayandırılıyor? Yalnızca işlem kalıbından mı çıkarılıyor? Müvekkilin yatırım geçmişi, finansal gücü, pozisyon süresi bu amaçla bağdaşıyor mu? |
 | İştirak | TCK 37 vd. (birlikte işleme) | Müvekkil ile grup arasındaki bağ ne? Tanışıklık ya da akrabalık dışında ortak hareket iradesini gösteren delil var mı (talimat, yazışma, para transferi, ortak IP, aynı anda verilen emirler)? |
 | Menfaat | APC menfaatten az olamaz; 107/3 menfaatin iki katı | Hesaplama yöntemi, dönem başı/sonu değerleme, komisyon, gerçekleşmemiş kazanç dahil mi? Grup menfaati mi, kişi menfaati mi? |
+
+### 2.1 Ceza hesabı ve 107/3'ün etkisi (`pismanlik` komutu)
+- Sıra (TCK 61/5): temel ceza → zincirleme suç artırımı (TCK 43/1, 1/4–3/4; mağduru belli olmayan suçlarda da uygulanır) → şahsi indirim (107/3) → takdiri indirim (TCK 62, altıda birine kadar).
+- Erteleme (TCK 51/1) ve HAGB (CMK 231/5) için sınır **iki yıl veya daha az** hapis. CMK 231, 16.07.2026 tarihli 7589 sayılı Kanunla değişti: HAGB'de denetim süresi beş yıl; zararın aynen iade, eski hâle getirme veya tazminle giderilmesi koşulu (231/6-c) korunuyor, taksitle giderme imkânı var (231/9). Güncel metni her dosyada yeniden kontrol et.
+- Alt sınırdan (36 ay) ve TCK 62 uygulanarak: ödeme yoksa 2 yıl 6 ay (eşiğin üstünde); soruşturmada ödemeyle 1 yıl 3 ay; kovuşturmada ödemeyle 1 yıl 8 ay. Zincirleme 1/4 artırım eklenirse kovuşturma evresinde ödeme bile eşiğin üstünde kalır (2 yıl 1 ay).
+- "Elde ettiği **veya elde edilmesine sebep olduğu** menfaat": Grup dosyalarında bu ibarenin başkalarının menfaatini kapsayıp kapsamadığına, kapsıyorsa nasıl paylaştırılacağına dair doğrudan bir Yargıtay kararı 06.12.2026 taramasında **bulunamadı**. Araç bu yüzden iki senaryoyu ayrı gösterir; dilekçede yerleşik uygulama varmış gibi yazılmamalı.
+- 107/3 ödemesi "pişmanlık göstererek" yapılır ve sonuç "cezaya hükmolunmaz / ceza indirilir" şeklindedir; suçun varlığını ortadan kaldıran bir düzenleme değildir.
+
+### 2.2 İşlem yasağı (m.101) ve idari yargı
+- m.101/1: Kurul, 104, 106 ve 107. maddelerdeki fiilleri işlediğine dair **makul şüphe** bulunanlar hakkında borsada geçici/sürekli işlem yasağı dahil tedbir alabilir. 26.06.2024 tarihli 7518 sayılı Kanunla 104. madde kapsama eklendi ve 101/3 (internet içeriğine erişim engeli) getirildi.
+- Uygulama V-101.1 sayılı Tebliğ'e dayanır (suç duyurusunda 2 yıl yasak: m.5/2 ve 6/2; makul şüphe tanımı m.4/g).
+- Yasak, idari yargıda iptal davasına konu olur; süre İYUK m.7 (60 gün). Yetkili mahkeme ve tebliğ tarihi dosyada ayrıca teyit edilmeli.
+- **Lehe kullanılabilir:** Danıştay İDDK, E.2021/2210, K.2022/1860, T.23.05.2022: İnceleme döneminden sonra yürürlüğe giren düzenlemeye dayanılarak uygulanan 2 yıllık işlem yasağının idari yaptırım niteliğinde olduğu, ceza hukukuna özgü güvencelerin (geriye yürümezlik) uygulanacağı; iptal kararı onandı. Kullanmadan önce dosyadaki inceleme dönemi ile uygulanan Tebliğ hükmünün yürürlük tarihini karşılaştır.
+- `yasak` komutu SPK Web Servisleri'ndeki listeden ilgili payın Kurul karar tarihini ve sayısını verir (bülten sonrası liste birkaç gün gecikebilir).
 
 Ceza miktarı: 3–5 yıl hapis ve 5.000–10.000 gün adli para cezası. Olağan dava zamanaşımı TCK 66/1-e uyarınca 8 yıl, kesilmesi hâlinde TCK 67/4 uyarınca en fazla 12 yıl. Suç tarihi olarak inceleme döneminin hangi gününün alınacağını dosyada ayrıca kontrol et.
 

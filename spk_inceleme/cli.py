@@ -6,6 +6,10 @@ Komutlar:
   fiyat   Endeks karşılaştırması ve KAP açıklamaları etrafında fiyat/hacim
   pdf     Rapor PDF'inden metin/tablo çıkarma, müvekkilin geçtiği yerler, kavram taraması
   bulten  SPK bülteninden suç duyurusu bölümünü ayıklama, isim arama
+  eszaman Müvekkil ile listedeki kişiler: karşı taraf eşleşmesi, eşzamanlı işlem, rol paylaşımı
+  kanal   Ortak temsilci / IP / cihaz / IBAN / adres kontrolü
+  pismanlik SPKn 107/3 ödeme tutarı ve evrelere göre ceza senaryoları
+  yasak   SPK işlem yasakları listesi: indirme ve kişi/pay çapraz kontrolü
   ornek   Sentetik örnek veri üretme (test ve deneme için)
 """
 from __future__ import annotations
@@ -17,7 +21,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import bulten, emirler, fiyat, islemler, rapor, rapor_pdf
+from . import bulten, emirler, eszamanlilik, fiyat, islemler, ortak_kanal, pismanlik, rapor, rapor_pdf, yasaklar
 
 
 def _kolon_esle(degerler: list[str] | None) -> dict[str, str]:
@@ -179,6 +183,84 @@ def komut_bulten(a: argparse.Namespace) -> None:
         rapor.excel_yaz(Path(a.cikti) / f"{no}_suc_duyurulari.xlsx", {"suc_duyurulari": tablo})
 
 
+def _liste_oku(degerler: list[str] | None, dosya: str | None) -> list[str] | None:
+    liste = list(degerler or [])
+    if dosya:
+        t = pd.read_csv(dosya) if dosya.lower().endswith(".csv") else pd.read_excel(dosya)
+        kol = "kisi" if "kisi" in t.columns else t.columns[0]
+        liste += t[kol].dropna().astype(str).str.strip().tolist()
+    return liste or None
+
+
+def _md_yaz(cikti: Path, ad: str, md: str) -> None:
+    cikti.mkdir(parents=True, exist_ok=True)
+    (cikti / ad).write_text(md, encoding="utf-8")
+    print(md)
+
+
+def komut_eszaman(a: argparse.Namespace) -> None:
+    hesaplar = islemler.hesaplari_yukle(a.hesaplar)
+    ham = islemler.islemleri_yukle(a.islemler, _kolon_esle(a.kolon))
+    if a.pay:
+        ham = ham[ham["pay"] == a.pay]
+    df, _ = islemler.hazirla(ham, hesaplar)
+    kisi = _muvekkil_bul(a.muvekkil, hesaplar)
+    if not kisi:
+        raise SystemExit("Müvekkil belirtilmeli (--muvekkil ya da hesaplar dosyasında muvekkil=1).")
+    diger = _liste_oku(a.diger, a.diger_dosya)
+    karsi = eszamanlilik.karsi_taraf_eslesmesi(df, kisi, diger)
+    ayr, es_oz = eszamanlilik.es_zamanli_islemler(df, kisi, diger, a.saniye, a.fiyat_tolerans)
+    rol = eszamanlilik.rol_paylasimi(df, kisi, diger)
+    cikti = Path(a.cikti)
+    rapor.excel_yaz(cikti / "esgudum_analizi.xlsx", {"karsi_taraf_gunluk": karsi, "eszamanli_ozet": es_oz,
+                                                     "eszamanli_ayrinti": ayr, "rol_paylasimi": rol})
+    _md_yaz(cikti, "esgudum_ozeti.md", eszamanlilik.ozet_md(kisi, karsi, es_oz, rol, a.saniye))
+
+
+def komut_kanal(a: argparse.Namespace) -> None:
+    hesaplar = islemler.hesaplari_yukle(a.hesaplar)
+    t = ortak_kanal.baglanti_yukle(a.bilgiler, hesaplar, _kolon_esle(a.kolon))
+    kisi = _muvekkil_bul(a.muvekkil, hesaplar)
+    if not kisi:
+        raise SystemExit("Müvekkil belirtilmeli.")
+    ortak, ozet = ortak_kanal.ortak_degerler(t, kisi, _liste_oku(a.diger, a.diger_dosya))
+    cikti = Path(a.cikti)
+    rapor.excel_yaz(cikti / "baglanti_kontrolu.xlsx", {"ozet": ozet, "ortakliklar": ortak})
+    _md_yaz(cikti, "baglanti_ozeti.md", ortak_kanal.ozet_md(kisi, ortak, ozet))
+
+
+def komut_pismanlik(a: argparse.Namespace) -> None:
+    odeme = pismanlik.odeme_senaryolari(a.menfaat, a.sebep_olunan)
+    ceza = pismanlik.ceza_tablosu(a.temel_ay, tuple(a.zincirleme), not a.takdiri_yok)
+    cikti = Path(a.cikti)
+    rapor.excel_yaz(cikti / "pismanlik.xlsx", {"odeme": odeme, "ceza": ceza})
+    _md_yaz(cikti, "pismanlik_ozeti.md", pismanlik.ozet_md(a.menfaat, a.sebep_olunan or [], odeme, ceza))
+
+
+def komut_yasak(a: argparse.Namespace) -> None:
+    yol = a.liste
+    if a.indir:
+        yol = str(yasaklar.indir(a.liste))
+        print(f"Liste indirildi: {yol}")
+    t = yasaklar.yukle(yol)
+    kisiler = pd.DataFrame(columns=["kisi"])
+    if a.hesaplar:
+        h = islemler.hesaplari_yukle(a.hesaplar)
+        kisiler = h.drop_duplicates("kisi")[["kisi"] + (["mkk"] if "mkk" in h.columns else [])]
+    ek = _liste_oku(a.kisi, a.kisi_dosya)
+    if ek:
+        kisiler = pd.concat([kisiler, pd.DataFrame({"kisi": ek})]).drop_duplicates("kisi")
+    eslesme = yasaklar.kisileri_ara(t, kisiler) if not kisiler.empty else pd.DataFrame(columns=["kisi"])
+    birlikte = yasaklar.birlikte_yasaklananlar(eslesme)
+    muv = _muvekkil_bul(a.muvekkil, islemler.hesaplari_yukle(a.hesaplar)) if (a.muvekkil or a.hesaplar) else None
+    cikti = Path(a.cikti)
+    sayfalar = {"eslesmeler": eslesme, "birlikte_yasaklananlar": birlikte}
+    if a.pay:
+        sayfalar["pay_karari"] = yasaklar.pay_karari(t, a.pay)
+    rapor.excel_yaz(cikti / "yasak_kontrolu.xlsx", sayfalar)
+    _md_yaz(cikti, "yasak_ozeti.md", yasaklar.ozet_md(muv, eslesme, birlikte, t, a.pay))
+
+
 def komut_ornek(a: argparse.Namespace) -> None:
     from . import ornek
     yollar = ornek.uret(a.klasor, tohum=a.tohum)
@@ -247,12 +329,59 @@ def ana(argv: list[str] | None = None) -> None:
     b.add_argument("--cikti")
     b.set_defaults(f=komut_bulten)
 
+    z = alt.add_parser("eszaman", help="karşı taraf / eşzamanlı işlem / rol paylaşımı")
+    z.add_argument("--islemler", required=True)
+    z.add_argument("--hesaplar")
+    z.add_argument("--muvekkil")
+    z.add_argument("--diger", action="append", help="karşılaştırılacak kişi (birden çok verilebilir)")
+    z.add_argument("--diger-dosya", help="karşılaştırılacak kişiler (kisi kolonlu CSV/Excel), ör. bültendeki kişiler")
+    z.add_argument("--pay")
+    z.add_argument("--saniye", type=int, default=60)
+    z.add_argument("--fiyat-tolerans", type=float, default=0.0, help="ör. 0.005 = %%0,5 fiyat farkına izin")
+    z.add_argument("--kolon", action="append")
+    z.add_argument("--cikti", default="cikti")
+    z.set_defaults(f=komut_eszaman)
+
+    k = alt.add_parser("kanal", help="ortak temsilci/IP/cihaz/IBAN kontrolü")
+    k.add_argument("--bilgiler", required=True, help="hesap/kisi + temsilci, ip, cihaz, iban, telefon, adres kolonları")
+    k.add_argument("--hesaplar")
+    k.add_argument("--muvekkil")
+    k.add_argument("--diger", action="append")
+    k.add_argument("--diger-dosya")
+    k.add_argument("--kolon", action="append")
+    k.add_argument("--cikti", default="cikti")
+    k.set_defaults(f=komut_kanal)
+
+    m = alt.add_parser("pismanlik", help="SPKn 107/3 ödeme ve ceza senaryoları")
+    m.add_argument("--menfaat", type=float, required=True, help="kişinin kendi menfaati (TL)")
+    m.add_argument("--sebep-olunan", type=float, action="append",
+                   help="elde edilmesine sebep olunan menfaat senaryosu (TL, birden çok verilebilir)")
+    m.add_argument("--temel-ay", type=float, default=36, help="temel hapis cezası, ay (36–60)")
+    m.add_argument("--zincirleme", type=float, action="append", default=None,
+                   help="zincirleme artırım oranı (0, 0.25–0.75); varsayılan 0 ve 0.25")
+    m.add_argument("--takdiri-yok", action="store_true", help="TCK 62 indirimini uygulama")
+    m.add_argument("--cikti", default="cikti")
+    m.set_defaults(f=komut_pismanlik)
+
+    y = alt.add_parser("yasak", help="SPK işlem yasakları çapraz kontrolü")
+    y.add_argument("--liste", required=True, help="yasak listesi dosyası (.json/.csv/.xlsx); --indir ile buraya indirilir")
+    y.add_argument("--indir", action="store_true", help="listenin tamamını ws.spk.gov.tr'den indir (isim gönderilmez)")
+    y.add_argument("--hesaplar", help="kişiler (ve varsa mkk kolonu) buradan alınır")
+    y.add_argument("--kisi", action="append")
+    y.add_argument("--kisi-dosya")
+    y.add_argument("--muvekkil")
+    y.add_argument("--pay", help="ör. IZFAS: bu payın yasak kararının tarih/sayısı")
+    y.add_argument("--cikti", default="cikti")
+    y.set_defaults(f=komut_yasak)
+
     o = alt.add_parser("ornek", help="sentetik örnek veri üret")
     o.add_argument("--klasor", default="ornek_veri")
     o.add_argument("--tohum", type=int, default=7)
     o.set_defaults(f=komut_ornek)
 
     a = p.parse_args(argv)
+    if getattr(a, "komut", None) == "pismanlik" and not a.zincirleme:
+        a.zincirleme = [0.0, 0.25]
     try:
         a.f(a)
     except (KeyError, ValueError) as hata:

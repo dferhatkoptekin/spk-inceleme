@@ -7,6 +7,7 @@ Bu repo, Av. Derviş Ferhat Koptekin'in SPKn 107/1 (işlem bazlı piyasa doland�
 - Analiz çıktıları `dosyalar/<dosya>/cikti/` altına yazılır (`--cikti` ile).
 - Web araması, içtihat araması ya da başka bir harici servise **müvekkil ya da üçüncü kişi adı, TCKN, hesap no yazma**. Hukuki kavramla ara.
 - Repoya eklenecek her yeni örnek veri sentetik olmalı.
+- SPK işlem yasakları listesi yalnız `yasak --indir` ile **tamamı** indirilerek kullanılır; soyada göre arama uç noktası (isim dışarı gider) kullanılmaz. İndirilen liste de `dosyalar/` altında tutulur.
 
 ## İş akışı
 1. **Belge envanteri.** Dosyada ne var, ne eksik: Kurul kararı ve yazılı başvuru, denetleme raporu ve ekleri, iddianame, bilirkişi raporları, işlem/emir dökümleri, banka/MASAK kayıtları, ifadeler. Eksik elektronik ekler varsa önce bunların talep edilmesini öner.
@@ -18,6 +19,10 @@ Bu repo, Av. Derviş Ferhat Koptekin'in SPKn 107/1 (işlem bazlı piyasa doland�
    - `python -m spk_inceleme islem --islemler ... --hesaplar ... --cikti ...`
    - `python -m spk_inceleme emir --emirler ... --hesaplar ... --islemler ... --cikti ...`
    - `python -m spk_inceleme fiyat --islemler ... --endeks ... --kap ... --cikti ...`
+   - `python -m spk_inceleme eszaman --islemler ... --hesaplar ... [--diger-dosya bultendeki_kisiler.csv] --cikti ...`
+   - `python -m spk_inceleme kanal --bilgiler ... --hesaplar ... --cikti ...` (temsilci/IP/cihaz/IBAN varsa)
+   - `python -m spk_inceleme yasak --liste dosyalar/X/yasaklar.json [--indir] --hesaplar ... --pay KOD --cikti ...`
+   - `python -m spk_inceleme pismanlik --menfaat <rapordaki menfaat> [--sebep-olunan <grup payı>] --cikti ...`
    Çıkan `muvekkil_ozeti.md` dosyasını ve Excel sayfalarını oku. Başlık eşleşmezse `--kolon` kullan; yeni yazımı `kolonlar.py`'ye ekle.
 5. **Karşılaştırma.** Rapordaki her rakamı yeniden hesaplanan rakamla yan yana koy. Fark varsa nedenini yaz (tanım farkı, dönem farkı, veri farkı, FY hesabının yaklaşık olması). Fark yoksa bunu da söyle: rapordaki rakam doğruysa savunma yorum üzerinden kurulur.
 6. **Savunma kontrol listesi.** `docs/03-savunma-kontrol-listesi.md` maddelerini tek tek doldur.
@@ -48,6 +53,8 @@ Kullanıcının şablonu: ortalanmış mahkeme/makam başlığı; DOSYA NO / tar
 - **FY hesabı:** Dökümde aktif taraf bilgisi yoksa fiyat yükseltici işlemler yaklaşık hesaplanır (önceki işlemden yüksek her işlem alıcıya yazılır). Çıktıdaki yöntem notunu nota aktar.
 - **Emir defteri:** En iyi alış/satış kademesi, pasif emirlerin kademe payı gibi defter durumuna bağlı göstergeler hesaplanmıyor (defterin her an yeniden kurulmasını gerektirir). Bunlar raporda varsa yalnız belge üzerinden değerlendirilir ya da bilirkişiden istenir.
 - **Menfaat:** İki yöntem verilir; raporun yöntemi farklı olabilir. Vergiler ve saklama ücretleri hesaba katılmaz.
+- **Eşgüdüm ve bağlantı:** Dolaylı göstergelerdir; tek başına iştirak iradesini göstermez, yokluğu ise lehe tespit olarak nota yazılır. Ad eşleşmesi kimlik eşleşmesi değildir.
+- **Etkin pişmanlık hesabı:** Alt sınır ve TCK 62 varsayımıyla örnek hesaptır; "sebep olunan menfaat" yorumu yerleşik değildir (docs/01, 2.1).
 - **PDF:** Taranmış sayfalarda OCR kullanılır; rakamlar PDF'in kendisinden teyit edilmeden alıntılanmaz.
 - **Bülten ayrıştırma:** Sezgiseldir; kişi adları bültenin kendisinden kontrol edilir. Bültenleri indirme internete bağlı; bu çalışma ortamı spk.gov.tr'ye erişemeyebilir (Yargı PRO `kurum_karari_ara` kurum=spk karar_tipi=bulten ve `spk_icinde_ara` alternatiftir).
 
