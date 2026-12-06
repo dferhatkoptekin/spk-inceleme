@@ -32,6 +32,9 @@ Her dosyada sırayla ilerle; her madde için sonucu ve dayanağını (belge, say
 - [ ] Rapordaki her bağ iddiası için ayrı satır: akrabalık, vekalet, para transferi, IP, adres, müşteri temsilcisi
 - [ ] Para transferlerinin tarihi ve tutarı işlemlerle ilişkili mi? Açıklaması ne (borç, aile içi ödeme vb.)?
 - [ ] Eş zamanlı emir iddiası varsa emir dökümünden zaman farklarını çıkar
+- [ ] Karşı taraf eşleşmesi, eşzamanlı işlem ve rol paylaşımı (`eszaman`; bültendeki kişilerle `--diger-dosya`)
+- [ ] Ortak temsilci / IP / cihaz / IBAN / adres (`kanal`); sıfır ortaklık da nota lehe tespit olarak yazılır
+- [ ] Müvekkil ve listedeki kişiler başka paylarda SPK işlem yasağı almış mı, kimlerle birlikte? (`yasak`)
 - [ ] Müvekkilin grup üyeleriyle iletişimine dair delil (yazışma, HTS) var mı, yok mu?
 
 ## E. Amaç (yanıltıcı izlenim)
@@ -41,5 +44,6 @@ Her dosyada sırayla ilerle; her madde için sonucu ve dayanağını (belge, say
 - [ ] İşlem kalıbının olağan yatırımcı davranışıyla açıklanabilirliği (kademeli limit emirler, maliyet ortalaması vb.)
 
 ## F. Strateji notları
-- [ ] Etkin pişmanlık (107/3) hesabı: menfaatin iki katı, asgari 500.000 TL; evreye göre indirim. Müvekkille karar verilmeden önce menfaat rakamı netleştirilmeli
+- [ ] Etkin pişmanlık (107/3) hesabı: menfaatin iki katı, asgari 500.000 TL; evreye göre indirim. Müvekkille karar verilmeden önce menfaat rakamı netleştirilmeli. `pismanlik` komutu ödeme senaryolarını ("elde edilmesine sebep olunan menfaat" dahil) ve evrelere göre sonuç cezayı, erteleme/HAGB eşiğiyle birlikte gösterir
+- [ ] Kurul karar tarihi ve sayısı (`yasak --pay KOD`): idari dava süresi ve 107/3 evresi için
 - [ ] İdari tedbirler (işlem yasağı, lisans iptali) ve bunlara karşı idari yargı süreleri ayrıca takip edilmeli
